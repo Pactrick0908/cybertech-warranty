@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="partner_abc" model="res.partner">
+        <field name="name">Công ty TNHH ABC</field>
+        <field name="phone">0903123456</field>
+        <field name="email">muahang@abc.vn</field>
+        <field name="street">12 Nguyễn Văn Cừ, Quận 5</field>
+        <field name="city">TP. Hồ Chí Minh</field>
+    </record>
+    <record id="partner_an" model="res.partner">
+        <field name="name">Nguyễn Văn An</field>
+        <field name="phone">0918123789</field>
+        <field name="email">an.nguyen@gmail.com</field>
+    </record>
+
+    <record id="product_pc_i7" model="product.product">
+        <field name="name">PC Gaming Cybertech i7</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">serial</field>
+        <field name="warranty_months">24</field>
+        <field name="list_price">15000000</field>
+    </record>
+    <record id="product_pc_office" model="product.product">
+        <field name="name">PC Văn phòng Cybertech i5</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">serial</field>
+        <field name="warranty_months">12</field>
+        <field name="list_price">9800000</field>
+    </record>
+    <record id="product_vga" model="product.product">
+        <field name="name">VGA RTX 4060 8GB</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">serial</field>
+        <field name="warranty_months">36</field>
+        <field name="list_price">8500000</field>
+    </record>
+    <record id="product_ssd" model="product.product">
+        <field name="name">SSD NVMe 1TB</field>
+        <field name="type">consu</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">serial</field>
+        <field name="warranty_months">36</field>
+        <field name="list_price">1800000</field>
+    </record>
+
+    <record id="lot_pc_0018" model="stock.lot">
+        <field name="name">CT-PC-2026-0018</field>
+        <field name="product_id" ref="product_pc_i7"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="lot_pc_0003" model="stock.lot">
+        <field name="name">CT-PC-2024-0003</field>
+        <field name="product_id" ref="product_pc_office"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="lot_pc_0042" model="stock.lot">
+        <field name="name">CT-PC-2026-0042</field>
+        <field name="product_id" ref="product_pc_i7"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="lot_vga_7781" model="stock.lot">
+        <field name="name">VGA-4060-7781</field>
+        <field name="product_id" ref="product_vga"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="lot_ssd_2201" model="stock.lot">
+        <field name="name">SSD-1TB-2201</field>
+        <field name="product_id" ref="product_ssd"/>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+
+    <record id="ticket_0018" model="cybertech.warranty">
+        <field name="name">BH2026/0018</field>
+        <field name="partner_id" ref="partner_abc"/>
+        <field name="product_id" ref="product_pc_i7"/>
+        <field name="lot_id" ref="lot_pc_0018"/>
+        <field name="sale_date">2026-02-10</field>
+        <field name="reception_date">2026-11-16</field>
+        <field name="fault_id" ref="fault_vga"/>
+        <field name="fault_note">Khách báo máy lên nguồn nhưng không có hình. Đèn VGA không sáng sau khi vận chuyển.</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="state">checking</field>
+    </record>
+    <record id="ticket_0018_line" model="cybertech.warranty.line">
+        <field name="warranty_id" ref="ticket_0018"/>
+        <field name="product_id" ref="product_vga"/>
+        <field name="lot_id" ref="lot_vga_7781"/>
+        <field name="quantity">1</field>
+        <field name="note">Đổi VGA trong hạn bảo hành</field>
+    </record>
+
+    <record id="ticket_0003" model="cybertech.warranty">
+        <field name="name">BH2026/0003</field>
+        <field name="partner_id" ref="partner_an"/>
+        <field name="product_id" ref="product_pc_office"/>
+        <field name="lot_id" ref="lot_pc_0003"/>
+        <field name="sale_date">2024-08-01</field>
+        <field name="reception_date">2026-11-15</field>
+        <field name="fault_id" ref="fault_psu"/>
+        <field name="fault_note">Máy không lên nguồn. Hết thời hạn bảo hành 12 tháng.</field>
+        <field name="state">rejected</field>
+        <field name="result_note">Từ chối bảo hành vì đã hết hạn. Báo giá sửa chữa dịch vụ.</field>
+    </record>
+
+    <record id="ticket_0042" model="cybertech.warranty">
+        <field name="name">BH2026/0042</field>
+        <field name="partner_id" ref="partner_abc"/>
+        <field name="product_id" ref="product_pc_i7"/>
+        <field name="lot_id" ref="lot_pc_0042"/>
+        <field name="sale_date">2026-09-20</field>
+        <field name="reception_date">2026-11-16</field>
+        <field name="fault_id" ref="fault_ram_ssd"/>
+        <field name="fault_note">Máy đứng hình khi copy dữ liệu lớn. Nghi SSD.</field>
+        <field name="state">new</field>
+    </record>
+    <record id="ticket_0042_line" model="cybertech.warranty.line">
+        <field name="warranty_id" ref="ticket_0042"/>
+        <field name="product_id" ref="product_ssd"/>
+        <field name="lot_id" ref="lot_ssd_2201"/>
+        <field name="quantity">1</field>
+        <field name="note">Dự kiến thay nếu test lỗi</field>
+    </record>
+
+    <record id="ticket_done" model="cybertech.warranty">
+        <field name="name">BH2026/0011</field>
+        <field name="partner_id" ref="partner_an"/>
+        <field name="product_id" ref="product_pc_i7"/>
+        <field name="sale_date">2026-03-02</field>
+        <field name="reception_date">2026-10-28</field>
+        <field name="fault_id" ref="fault_mainboard"/>
+        <field name="fault_note">Không nhận RAM sau cập nhật BIOS.</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="state">done</field>
+        <field name="result_note">Cập nhật lại BIOS, test 2 giờ ổn định. Trả máy cho khách.</field>
+    </record>
+</odoo>

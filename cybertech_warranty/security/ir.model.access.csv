@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_warranty_user,cybertech.warranty.user,model_cybertech_warranty,group_warranty_user,1,1,1,0
+access_warranty_tech,cybertech.warranty.tech,model_cybertech_warranty,group_warranty_technician,1,1,1,1
+access_warranty_line_user,cybertech.warranty.line.user,model_cybertech_warranty_line,group_warranty_user,1,1,1,0
+access_warranty_line_tech,cybertech.warranty.line.tech,model_cybertech_warranty_line,group_warranty_technician,1,1,1,1
+access_warranty_fault_user,cybertech.warranty.fault.user,model_cybertech_warranty_fault,group_warranty_user,1,0,0,0
+access_warranty_fault_tech,cybertech.warranty.fault.tech,model_cybertech_warranty_fault,group_warranty_technician,1,1,1,1
+access_coverage_user,cybertech.warranty.coverage.user,model_cybertech_warranty_coverage,group_warranty_user,1,1,1,0
+access_coverage_tech,cybertech.warranty.coverage.tech,model_cybertech_warranty_coverage,group_warranty_technician,1,1,1,1
+access_extension_user,cybertech.warranty.extension.user,model_cybertech_warranty_extension,group_warranty_user,1,0,0,0
+access_extension_tech,cybertech.warranty.extension.tech,model_cybertech_warranty_extension,group_warranty_technician,1,1,1,1

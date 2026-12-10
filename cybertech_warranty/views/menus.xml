@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_warranty_root"
+              name="Bảo hành PC"
+              sequence="46"
+              groups="cybertech_warranty.group_warranty_user"
+              action="action_warranty"/>
+    <menuitem id="menu_warranty_tickets"
+              name="Phiếu bảo hành"
+              parent="menu_warranty_root"
+              action="action_warranty"
+              sequence="10"/>
+    <menuitem id="menu_warranty_coverage"
+              name="Hồ sơ bảo hành (Serial)"
+              parent="menu_warranty_root"
+              action="action_warranty_coverage"
+              sequence="15"/>
+    <menuitem id="menu_warranty_fault"
+              name="Loại lỗi"
+              parent="menu_warranty_root"
+              action="action_warranty_fault"
+              sequence="20"
+              groups="cybertech_warranty.group_warranty_technician"/>
+</odoo>

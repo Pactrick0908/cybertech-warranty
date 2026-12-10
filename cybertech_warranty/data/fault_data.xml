@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fault_psu" model="cybertech.warranty.fault">
+        <field name="name">Lỗi nguồn</field>
+        <field name="code">PSU</field>
+    </record>
+    <record id="fault_mainboard" model="cybertech.warranty.fault">
+        <field name="name">Lỗi mainboard</field>
+        <field name="code">MB</field>
+    </record>
+    <record id="fault_screen" model="cybertech.warranty.fault">
+        <field name="name">Lỗi màn hình</field>
+        <field name="code">LCD</field>
+    </record>
+    <record id="fault_vga" model="cybertech.warranty.fault">
+        <field name="name">Lỗi VGA</field>
+        <field name="code">VGA</field>
+    </record>
+    <record id="fault_ram_ssd" model="cybertech.warranty.fault">
+        <field name="name">Lỗi RAM/SSD</field>
+        <field name="code">RAM</field>
+    </record>
+</odoo>

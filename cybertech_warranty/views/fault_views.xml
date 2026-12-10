@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_warranty_fault" model="ir.actions.act_window">
+        <field name="name">Loại lỗi phần cứng</field>
+        <field name="res_model">cybertech.warranty.fault</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_fault_list" model="ir.ui.view">
+        <field name="name">cybertech.warranty.fault.list</field>
+        <field name="model">cybertech.warranty.fault</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+</odoo>

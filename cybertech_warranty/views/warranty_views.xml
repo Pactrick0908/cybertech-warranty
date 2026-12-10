@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warranty_list" model="ir.ui.view">
+        <field name="name">cybertech.warranty.list</field>
+        <field name="model">cybertech.warranty</field>
+        <field name="arch" type="xml">
+            <list string="Phiếu bảo hành">
+                <field name="name"/>
+                <field name="reception_date"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="sale_date"/>
+                <field name="warranty_end"/>
+                <field name="days_remaining"/>
+                <field name="warranty_state" widget="badge"
+                       decoration-success="warranty_state == 'valid'"
+                       decoration-warning="warranty_state == 'expiring_soon'"
+                       decoration-danger="warranty_state == 'expired'"
+                       decoration-muted="warranty_state == 'unknown'"/>
+                <field name="fault_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-warning="state == 'checking'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_warranty_form" model="ir.ui.view">
+        <field name="name">cybertech.warranty.form</field>
+        <field name="model">cybertech.warranty</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu bảo hành">
+                <header>
+                    <button name="action_checking" type="object" string="Bắt đầu kiểm tra"
+                            class="btn-primary" invisible="state != 'new'"
+                            groups="cybertech_warranty.group_warranty_technician"/>
+                    <button name="action_done" type="object" string="Hoàn thành"
+                            class="btn-primary" invisible="state != 'checking'"
+                            groups="cybertech_warranty.group_warranty_technician"/>
+                    <button name="action_reject" type="object" string="Từ chối"
+                            invisible="state in ('done', 'rejected')"
+                            groups="cybertech_warranty.group_warranty_technician"/>
+                    <button name="action_reset" type="object" string="Đưa về tiếp nhận"
+                            invisible="state == 'new'"
+                            groups="cybertech_warranty.group_warranty_technician"/>
+                    <button name="action_create_part_picking" type="object" string="Xuất kho linh kiện"
+                            invisible="picking_id"
+                            groups="cybertech_warranty.group_warranty_technician"/>
+                    <button name="action_create_repair_quotation" type="object" string="Tạo báo giá sửa chữa"
+                            invisible="repair_sale_order_id"
+                            groups="cybertech_warranty.group_warranty_user"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,checking,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking" type="object" class="oe_stat_button"
+                                icon="fa-truck" invisible="not picking_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Xuất linh kiện</span>
+                            </div>
+                        </button>
+                        <button name="action_view_repair_quotation" type="object" class="oe_stat_button"
+                                icon="fa-usd" invisible="not repair_sale_order_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Báo giá sửa</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not is_repeat_fault">
+                        <strong>Cảnh báo lỗi lặp lại:</strong> Số Serial này đã phát sinh
+                        <field name="serial_repair_count" class="oe_inline"/> lần bảo hành — cần kiểm tra nguyên nhân gốc!
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not is_sla_overdue">
+                        <strong>Quá hạn SLA:</strong> Phiếu đã tiếp nhận quá 3 ngày (<field name="processing_days" class="oe_inline"/> ngày) nhưng chưa hoàn thành.
+                    </div>
+                    <widget name="web_ribbon" title="Hết bảo hành" bg_color="text-bg-danger"
+                            invisible="warranty_state != 'expired'"/>
+                    <widget name="web_ribbon" title="Sắp hết hạn" bg_color="text-bg-warning"
+                            invisible="warranty_state != 'expiring_soon'"/>
+                    <widget name="web_ribbon" title="Còn bảo hành" bg_color="text-bg-success"
+                            invisible="warranty_state != 'valid'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Tiếp nhận">
+                            <field name="partner_id"/>
+                            <field name="sale_order_id"/>
+                            <field name="sale_date"/>
+                            <field name="reception_date"/>
+                            <field name="done_date"/>
+                            <field name="processing_days"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group string="Serial và hạn bảo hành">
+                            <field name="product_id"/>
+                            <field name="lot_id" options="{'no_create': False}"/>
+                            <field name="warranty_months"/>
+                            <field name="coverage_id" readonly="1" groups="cybertech_warranty.group_warranty_technician"/>
+                            <field name="warranty_end"/>
+                            <field name="days_remaining"/>
+                            <field name="warranty_state" widget="badge"
+                                   decoration-success="warranty_state == 'valid'"
+                                   decoration-warning="warranty_state == 'expiring_soon'"
+                                   decoration-danger="warranty_state == 'expired'"
+                                   decoration-muted="warranty_state == 'unknown'"/>
+                        </group>
+                    </group>
+                    <group string="Lỗi phần cứng">
+                        <group>
+                            <field name="fault_id"/>
+                        </group>
+                        <group>
+                            <field name="fault_note" placeholder="Mô tả hiện tượng khách báo và kết quả kiểm tra ban đầu"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Linh kiện thay thế" name="parts">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="lot_id"/>
+                                    <field name="quantity"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Kết quả xử lý" name="result">
+                            <field name="result_note" placeholder="Ghi kết quả sửa chữa, linh kiện đã thay và tình trạng khi trả máy"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_warranty_kanban" model="ir.ui.view">
+        <field name="name">cybertech.warranty.kanban</field>
+        <field name="model">cybertech.warranty</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="warranty_state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong><field name="name"/></strong>
+                            <field name="days_remaining"/>
+                            <field name="warranty_state" widget="badge"
+                                   decoration-success="warranty_state == 'valid'"
+                                   decoration-warning="warranty_state == 'expiring_soon'"
+                                   decoration-danger="warranty_state == 'expired'"/>
+                        </div>
+                        <div><field name="partner_id"/></div>
+                        <div><field name="product_id"/></div>
+                        <div class="text-muted">Serial: <field name="lot_id"/></div>
+                        <div><field name="fault_id"/></div>
+                        <footer>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_warranty_search" model="ir.ui.view">
+        <field name="name">cybertech.warranty.search</field>
+        <field name="model">cybertech.warranty</field>
+        <field name="arch" type="xml">
+            <search string="Tìm phiếu bảo hành">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="lot_id" string="Serial"/>
+                <field name="fault_id"/>
+                <field name="user_id"/>
+                <filter name="valid" string="Còn bảo hành" domain="[('warranty_state', '=', 'valid')]"/>
+                <filter name="expiring_soon" string="Sắp hết hạn (≤30 ngày)"
+                        domain="[('warranty_state', '=', 'expiring_soon')]"/>
+                <filter name="expired" string="Hết bảo hành" domain="[('warranty_state', '=', 'expired')]"/>
+                <separator/>
+                <filter name="new" string="Mới tiếp nhận" domain="[('state', '=', 'new')]"/>
+                <filter name="checking" string="Đang kiểm tra" domain="[('state', '=', 'checking')]"/>
+                <filter name="done" string="Hoàn thành" domain="[('state', '=', 'done')]"/>
+                <filter name="sla_overdue" string="Quá hạn SLA (&gt;3 ngày)" domain="[('is_sla_overdue', '=', True)]"/>
+                <group>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                    <filter name="group_fault" string="Loại lỗi" context="{'group_by': 'fault_id'}"/>
+                    <filter name="group_tech" string="Kỹ thuật viên" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_partner" string="Khách hàng" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_warranty_graph" model="ir.ui.view">
+        <field name="name">cybertech.warranty.graph</field>
+        <field name="model">cybertech.warranty</field>
+        <field name="arch" type="xml">
+            <graph string="Thống kê bảo hành" type="bar">
+                <field name="fault_id"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_warranty_pivot" model="ir.ui.view">
+        <field name="name">cybertech.warranty.pivot</field>
+        <field name="model">cybertech.warranty</field>
+        <field name="arch" type="xml">
+            <pivot string="Phân tích bảo hành">
+                <field name="fault_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="processing_days" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_warranty" model="ir.actions.act_window">
+        <field name="name">Phiếu bảo hành</field>
+        <field name="res_model">cybertech.warranty</field>
+        <field name="view_mode">kanban,list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_warranty_search"/>
+        <field name="context">{'search_default_group_state': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tạo phiếu bảo hành theo số Serial</p>
+            <p>Nhập Serial của máy để hệ thống lấy sản phẩm, ngày bán và xác định còn hay hết hạn bảo hành.</p>
+        </field>
+    </record>
+</odoo>

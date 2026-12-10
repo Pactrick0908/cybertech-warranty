@@ -1,0 +1,35 @@
+{
+    'name': 'Quản lý Bảo hành & Sửa chữa PC theo Serial',
+    'version': '19.0.1.1.0',
+    'category': 'Inventory/Inventory',
+    'summary': 'Tiếp nhận bảo hành PC theo Serial, kiểm tra hạn và theo dõi xử lý',
+    'description': """
+Quy trình hậu mãi cho CYBERTECH trên Odoo 19 Community:
+tiếp nhận máy theo số Serial, tự tính còn/hết bảo hành,
+phân loại lỗi phần cứng, phân công kỹ thuật viên và ghi linh kiện thay thế.
+    """,
+    'author': 'CYBERTECH',
+    'license': 'LGPL-3',
+    'depends': ['mail', 'product', 'stock', 'sale', 'sale_stock', 'account'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/sequence.xml',
+        'data/fault_data.xml',
+        'data/warranty_extension_products.xml',
+        'data/mail_template_data.xml',
+        'data/cron.xml',
+        'data/demo_data.xml',
+        'data/coverage_demo.xml',
+        'views/warranty_views.xml',
+        'views/coverage_views.xml',
+        'views/fault_views.xml',
+        'views/product_views.xml',
+        'views/partner_views.xml',
+        'views/lot_views.xml',
+        'views/sale_order_views.xml',
+        'views/menus.xml',
+    ],
+    'application': True,
+    'installable': True,
+}

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="email_template_warranty_expiry" model="mail.template">
+            <field name="name">Bảo hành PC: Thông báo sắp hết hạn</field>
+            <field name="model_id" ref="model_cybertech_warranty_coverage"/>
+            <field name="subject">[CYBERTECH] Bảo hành Serial {{ object.lot_id.name or '' }} sắp hết hạn (còn {{ ctx.get('days_left', object.days_remaining) }} ngày)</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email or '' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222;">
+                    <p>Kính gửi Quý khách <strong><t t-out="object.partner_id.name or 'Quý khách'"/></strong>,</p>
+                    <p>
+                        Hệ thống hậu mãi <strong>CYBERTECH</strong> xin thông báo thiết bị của Quý khách đang đến gần thời điểm hết hạn bảo hành
+                        (đợt nhắc mốc <strong><t t-out="ctx.get('expiry_milestone', 30)"/> ngày</strong>):
+                    </p>
+                    <ul>
+                        <li><strong>Sản phẩm:</strong> <t t-out="object.product_id.display_name"/></li>
+                        <li><strong>Số Serial:</strong> <t t-out="object.lot_id.name"/></li>
+                        <li><strong>Ngày vào bảo hành:</strong> <t t-out="object.warranty_start_date"/></li>
+                        <li><strong>Ngày hết hạn bảo hành:</strong> <t t-out="object.warranty_end"/></li>
+                        <li><strong>Thời gian còn lại:</strong> <strong style="color: #d9534f;"><t t-out="ctx.get('days_left', object.days_remaining)"/> ngày</strong></li>
+                    </ul>
+                    <p>
+                        Để tiếp tục yên tâm sử dụng và được hỗ trợ kỹ thuật miễn phí, Quý khách có thể chọn gói
+                        <strong>gia hạn bảo hành +1 năm hoặc +2 năm</strong> trực tuyến ngay bên dưới:
+                    </p>
+                    <p style="margin: 20px 0;">
+                        <a t-att-href="object.get_extend_portal_url()"
+                           style="display: inline-block; background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 14px;">
+                            Xem bảng giá &amp; Gia hạn bảo hành ngay
+                        </a>
+                    </p>
+                    <p>Trân trọng,<br/><strong>Đội ngũ CYBERTECH</strong></p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+        <record id="email_template_warranty_status" model="mail.template">
+            <field name="name">Bảo hành PC: Cập nhật tiến độ xử lý</field>
+            <field name="model_id" ref="model_cybertech_warranty"/>
+            <field name="subject">[CYBERTECH] Phiếu bảo hành {{ object.name or '' }} - {{ dict(object._fields['state'].selection).get(object.state, '') }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email or '' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222;">
+                    <p>Kính gửi Quý khách <strong><t t-out="object.partner_id.name or 'Quý khách'"/></strong>,</p>
+                    <p>CYBERTECH xin thông báo trạng thái mới nhất của phiếu bảo hành <strong><t t-out="object.name"/></strong>:</p>
+                    <ul>
+                        <li><strong>Trạng thái hiện tại:</strong> <strong><t t-out="dict(object._fields['state'].selection).get(object.state, '')"/></strong></li>
+                        <li><strong>Sản phẩm:</strong> <t t-out="object.product_id.display_name"/></li>
+                        <li><strong>Số Serial:</strong> <t t-out="object.lot_id.name or 'N/A'"/></li>
+                        <li><strong>Ngày tiếp nhận:</strong> <t t-out="object.reception_date"/></li>
+                    </ul>
+                    <t t-if="object.result_note">
+                        <p><strong>Kết quả xử lý kỹ thuật:</strong> <t t-out="object.result_note"/></p>
+                    </t>
+                    <p>
+                        Quý khách không cần giữ phiếu giấy — có thể tra cứu trực tuyến bất kỳ lúc nào tại:
+                        <a t-attf-href="/warranty/check?query={{ object.lot_id.name or object.name }}">Tra cứu bảo hành CYBERTECH</a>
+                    </p>
+                    <p>Trân trọng,<br/><strong>Đội ngũ kỹ thuật CYBERTECH</strong></p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+        <record id="email_template_warranty_extension_bill" model="mail.template">
+            <field name="name">Bảo hành PC: Hóa đơn gia hạn &amp; Thời hạn mới</field>
+            <field name="model_id" ref="model_cybertech_warranty_extension"/>
+            <field name="subject">[CYBERTECH] Xác nhận gia hạn thành công Serial {{ object.lot_id.name or '' }} (Còn {{ object.coverage_id.days_remaining }} ngày)</field>
+            <field name="email_from">{{ (object.coverage_id.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.coverage_id.partner_id.id or '' }}</field>
+            <field name="email_to">{{ object.coverage_id.partner_id.email or '' }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #222;">
+                    <p>Kính gửi Quý khách <strong><t t-out="object.coverage_id.partner_id.name or 'Quý khách'"/></strong>,</p>
+                    <p>Cảm ơn Quý khách đã thanh toán dịch vụ gia hạn bảo hành tại <strong>CYBERTECH</strong>. Dưới đây là biên nhận (Bill) và thông tin thời hạn bảo hành mới:</p>
+                    <table style="border-collapse: collapse; width: 100%; max-width: 560px; margin: 12px 0;">
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb; background: #f9fafb;"><strong>Số hóa đơn / Bill</strong></td>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb;"><t t-out="object.invoice_id.name or object.sale_order_id.name"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb; background: #f9fafb;"><strong>Sản phẩm &amp; Serial</strong></td>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb;"><t t-out="object.coverage_id.product_id.display_name"/> — <strong><t t-out="object.lot_id.name"/></strong></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb; background: #f9fafb;"><strong>Gói gia hạn đã mua</strong></td>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb;"><t t-out="object.product_id.display_name"/> (+<t t-out="object.extension_months"/> tháng)</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb; background: #f9fafb;"><strong>Số tiền đã thanh toán</strong></td>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb;"><strong><t t-out="'{:,.0f} VNĐ'.format(object.invoice_id.amount_total or object.sale_order_id.amount_total)"/></strong></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb; background: #f9fafb;"><strong>Ngày hết hạn bảo hành mới</strong></td>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb;"><strong style="color: #15803d;"><t t-out="object.coverage_id.warranty_end"/></strong></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb; background: #f9fafb;"><strong>Số ngày bảo hành còn lại</strong></td>
+                            <td style="padding: 8px; border: 1px solid #e5e7eb;"><strong style="color: #15803d; font-size: 15px;"><t t-out="object.coverage_id.days_remaining"/> ngày</strong></td>
+                        </tr>
+                    </table>
+                    <p>
+                        Quý khách có thể tra cứu lại bất kỳ lúc nào tại:
+                        <a t-attf-href="/warranty/check?query={{ object.lot_id.name }}">Tra cứu bảo hành CYBERTECH</a>
+                    </p>
+                    <p>Trân trọng,<br/><strong>Đội ngũ CYBERTECH</strong></p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+    </data>
+</odoo>

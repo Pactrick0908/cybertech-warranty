@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_warranty_extend_12" model="product.template">
+        <field name="name">Gia hạn bảo hành PC +1 năm</field>
+        <field name="type">service</field>
+        <field name="list_price">450000</field>
+        <field name="is_warranty_extension" eval="True"/>
+        <field name="warranty_extension_months">12</field>
+        <field name="sale_ok" eval="True"/>
+    </record>
+    <record id="product_warranty_extend_24" model="product.template">
+        <field name="name">Gia hạn bảo hành PC +2 năm</field>
+        <field name="type">service</field>
+        <field name="list_price">800000</field>
+        <field name="is_warranty_extension" eval="True"/>
+        <field name="warranty_extension_months">24</field>
+        <field name="sale_ok" eval="True"/>
+    </record>
+</odoo>

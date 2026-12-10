@@ -72,7 +72,13 @@ flowchart LR
 
 ---
 
-## 5. Cài đặt & Trải nghiệm nhanh bằng Docker
+## 5. Video Demo Vận hành Hệ thống (03 Kịch bản)
+
+- Xem toàn bộ video demo Kịch bản 1, Kịch bản 2 và Demo Module `cybertech_warranty` tại: [Thư mục Video Demo ERP — Nhóm 1](https://drive.google.com/drive/folders/11Rmq8JXnFv3tZ8XgFQANi2kJWbQQw4D6?usp=sharing)
+
+---
+
+## 6. Cài đặt & Trải nghiệm nhanh bằng Docker
 
 1. Đưa thư mục `cybertech_warranty` vào đường dẫn `addons/` của Odoo 19.
 2. Khởi chạy hệ thống bằng Docker Compose:
@@ -84,7 +90,7 @@ flowchart LR
 
 ---
 
-## 6. Nhóm tác giả thực hiện
+## 7. Nhóm tác giả thực hiện
 
 - **Đơn vị**: Trường Đại học Văn Lang — Khoa Công nghệ Thông tin
 - **Học phần**: Hoạch định Nguồn lực Doanh nghiệp (`261_71ISDT40403_01`) — **GVHD**: ThS. Huỳnh Thanh Tuấn
